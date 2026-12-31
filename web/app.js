@@ -250,7 +250,6 @@ async function viewForecast() {
       ${stat("Simulated end-price range", `${rangePrice(lastStep.min)} to ${rangePrice(lastStep.max)}`, `lowest and highest of ${d.n_paths} futures`, { fut: true, small: true })}
       ${stat("Futures that end higher", `${ups} of ${d.n_paths}`, strength.toLowerCase(), { fut: true })}
     </div>
-    <p class="basis">The forecast starts from the last closed hourly candle at ${price(last)}, so it can differ slightly from the live price.</p>
     <div class="chart" id="chartMain"></div>
     <h2>Hour by hour</h2>
     ${table(["When", "From now", "Expected price", "Change vs now", "Low end", "High end"],

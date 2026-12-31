@@ -74,6 +74,7 @@ subtracts 0.3% per round trip for fees and slippage. It compares that with holdi
 
 ## Design polish
 
+- Removed decorative arrows and icons, and helper lines that repeated what the screen already shows.
 - Scrollable coin strip, smaller headline, even summary cards.
 
 ## Credits
