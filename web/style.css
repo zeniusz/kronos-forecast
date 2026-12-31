@@ -190,3 +190,9 @@ details.more summary { cursor: pointer; color: var(--soft); padding: 6px 0; }
   .verdict, .progress.loop i { animation: none; }
   * { transition: none !important; }
 }
+
+/* ---- calmer strip and summary ---- */
+.coins { display: flex; overflow-x: auto; scrollbar-width: thin; }
+.coin { flex: 0 0 108px; }
+.stat.fut { box-shadow: none; }
+.verdict { font-size: clamp(1.6rem, 3.4vw, 2.3rem); }

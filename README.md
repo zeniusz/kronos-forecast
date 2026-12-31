@@ -72,6 +72,10 @@ python backtest.py 150 7
 This replays the last 7 days with a budget of 150. Each day it follows Kronos's top three picks for 24 hours and
 subtracts 0.3% per round trip for fees and slippage. It compares that with holding all ten coins.
 
+## Design polish
+
+- Scrollable coin strip, smaller headline, even summary cards.
+
 ## Credits
 
 The `model/` folder is the Kronos model code, copied unchanged from
