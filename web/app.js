@@ -3,7 +3,7 @@
 /* ---------- constants and state ---------- */
 const COINS = { BTC: "Bitcoin", ETH: "Ethereum", SOL: "Solana", BNB: "BNB", XRP: "XRP", DOGE: "Dogecoin", ADA: "Cardano", AVAX: "Avalanche", LINK: "Chainlink", LTC: "Litecoin" };
 const VIEWS = [["forecast", "Forecast"], ["accuracy", "Accuracy check"], ["scan", "All coins"], ["paper", "Paper money"]];
-const UP = "#35e0c2", DOWN = "#ff5c8a", FUT = "#a78bfa", HOUR = 3600e3;
+const UP = "#3ecfa4", DOWN = "#ff7a7a", FUT = "#f0b44c", HOUR = 3600e3;
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -150,15 +150,15 @@ function drawChart(host, o) {
       `;
     niceTicks(lo, hi).forEach((v) => {
       s += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#fff" stroke-opacity=".07"/>
-        <text x="${W - m.r + 8}" y="${Y(v) + 4}" fill="#8f98c0" font-size="12">$${num(v, dec)}</text>`;
+        <text x="${W - m.r + 8}" y="${Y(v) + 4}" fill="#a3b0b8" font-size="12">$${num(v, dec)}</text>`;
     });
     const firstFut = (o.fut || [])[0];
     if (firstFut && (o.fan || o.futCandles)) {
       const xf = X(firstFut.t);
       s += `<rect x="${xf}" y="${m.t}" width="${W - m.r - xf}" height="${ph}" fill="${FUT}" fill-opacity=".05"/>
         <line x1="${xf}" x2="${xf}" y1="${m.t}" y2="${m.t + ph}" stroke="#fff" stroke-opacity=".35" stroke-dasharray="3 4"/>
-        <text x="${xf - 7}" y="${m.t + 13}" text-anchor="end" fill="#8f98c0" font-size="12">Now</text>
-        <text x="${xf + 7}" y="${m.t + 13}" fill="${"#c7beff"}" font-size="12">Forecast</text>`;
+        <text x="${xf - 7}" y="${m.t + 13}" text-anchor="end" fill="#a3b0b8" font-size="12">Now</text>
+        <text x="${xf + 7}" y="${m.t + 13}" fill="#f7cf85" font-size="12">Forecast</text>`;
     }
     if (o.fan && o.fut) {
       const poly = (a, b) => o.fut.map((p) => `${cx(p.t)},${Y(p[a])}`).join(" ") + " " + [...o.fut].reverse().map((p) => `${cx(p.t)},${Y(p[b])}`).join(" ");
@@ -178,7 +178,7 @@ function drawChart(host, o) {
     slots.forEach((c, i) => {
       const d = new Date(c.t);
       if (d.getHours() % 6 === 0 && (i === 0 || new Date(slots[i - 1].t).getHours() !== d.getHours())) {
-        s += `<text x="${cx(c.t)}" y="${H - 12}" text-anchor="middle" fill="#8f98c0" font-size="12">${d.getHours() === 0 ? dayLbl.format(d) : clock.format(d)}</text>`;
+        s += `<text x="${cx(c.t)}" y="${H - 12}" text-anchor="middle" fill="#a3b0b8" font-size="12">${d.getHours() === 0 ? dayLbl.format(d) : clock.format(d)}</text>`;
       }
     });
     s += `<line class="xh" y1="${m.t}" y2="${m.t + ph}" stroke="#fff" stroke-opacity=".4" visibility="hidden"/></svg><div class="tip" hidden></div>`;
@@ -236,14 +236,14 @@ async function viewForecast() {
   const nowPx = tk ? tk.price : last, chg24 = tk ? tk.change : hist.length > 24 ? (last / hist[hist.length - 25][4] - 1) * 100 : 0;
   const ups = Math.round(pUp * d.n_paths);
   const word = dir === "up" ? "higher" : "lower";
-  const headline = dir === "flat" ? `${COINS[coin]} looks <span class="flat">flat</span> over the next ${s.hours} hours.`
-    : `${COINS[coin]} is leaning <span class="${dir}">${word}</span> over the next ${s.hours} hours.`;
+  const headline = dir === "flat" ? `${COINS[coin]} looks flat over the next ${s.hours} hours.`
+    : `${COINS[coin]} is leaning ${word} over the next ${s.hours} hours.`;
   const lastStep = steps[steps.length - 1];
   const picks = [1, 3, 6, 12, 18, 24, 36, 48].filter((h) => h <= steps.length);
 
   setView(`
     <h1 class="verdict">${headline}</h1>
-    <p class="sub">Kronos expects a price near <b>${price(end)}</b> (${pct(move)}) in ${s.hours} hours. ${ups} of ${d.n_paths} simulated futures end above the current price. ${strength}.</p>
+    <p class="sub">${ups} of ${d.n_paths} simulated futures end above the current price. Kronos sees only past price and volume, so this is one guess and not financial advice.</p>
     <div class="stats">
       ${stat("Price now", price(nowPx), `${pct(chg24)} past 24 hours`, { footTone: tone(chg24) })}
       ${stat(`Expected in ${s.hours}h`, price(end), `${pct(move)} from the last close`, { fut: true })}
@@ -256,7 +256,6 @@ async function viewForecast() {
       picks.map((h) => { const p = steps[h - 1], ch = (p.c / last - 1) * 100; return [when.format(new Date(p.t + HOUR)), `+${h}h`, price(p.c), `<span class="${tone(ch)}">${pct(ch)}</span>`, price(p.min), price(p.max)]; }),
       [2, 3, 4, 5])}
     <h2>Forecast candles up close</h2>
-    <p class="cap">Each candle is one predicted hour: where the price opens, how far it swings, and where it closes. Hover for the numbers.</p>
     <div class="chart" id="chartZoom"></div>
     <details class="more"><summary>All forecast numbers</summary>
       ${table(["Hour starting", "Open", "High", "Low", "Close"], steps.map((p) => [when.format(new Date(p.t)), price(p.o), price(p.h), price(p.l), price(p.c)]), [1, 2, 3, 4])}
@@ -280,14 +279,14 @@ async function viewAccuracy() {
   const miss = steps.reduce((a, p, i) => a + Math.abs(p.c - act[i][4]) / act[i][4], 0) / steps.length * 100;
   const inside = steps.filter((p, i) => act[i][4] >= p.min && act[i][4] <= p.max).length / steps.length * 100;
   setView(`
-    <p class="lead">A fair test for ${COINS[coin]}: Kronos forecasts the last ${h} hours using only the data from before them. Then you can compare its guess with what really happened.</p>
+    <p class="lead">Kronos forecasts the last ${h} hours of ${COINS[coin]} from the data before them, next to what really happened.</p>
     <div class="stats three">
       ${stat("Direction", `<span class="${hit ? "up-t" : "down-t"}">${hit ? "Right" : "Wrong"}</span>`, `Kronos said ${pct(predMove)}, the price moved ${pct(realMove)}`)}
       ${stat("Average miss", `${num(miss)}%`, "between forecast and real price, per hour")}
       ${stat("Hours inside the range", `${Math.round(inside)}%`, "real price within the simulated futures")}
     </div>
     <div class="chart" id="chartAcc"></div>
-    <p class="small">This is one window for one coin, so it proves little by itself. Run <code>python backtest.py</code> for a week-long test across all coins.</p>`);
+    <p class="small">One window proves little. Run <code>python backtest.py</code> for a week-long test across all coins.</p>`);
   drawChart($("#chartAcc"), {
     hist: d.hist, fut: steps, fan: true, height: 460, label: "Forecast compared with what happened",
     lines: [{ pts: act.map((c) => [c[0], c[4]]), color: "#fff", w: 3, name: "Real close" }, { pts: steps.map((p) => [p.t, p.c]), color: FUT, w: 3.5, dash: true, name: "Kronos close" }],
@@ -327,7 +326,7 @@ function scanTable(rows) {
 function viewScan() {
   ++state.token; clearInterval(state.timer);
   const draw = () => {
-    setView(`<p class="lead">Kronos forecasts the next 24 hours for all ten coins and ranks them. A full scan takes a few minutes on a laptop.</p>
+    setView(`<p class="lead">Ranks all ten coins by their next 24 hours. Takes a few minutes on a laptop.</p>
       <button class="btn primary" id="scanBtn">${state.scan ? "Scan again" : "Scan all coins"}</button>
       <div id="scanBox" style="margin:14px 0"></div>
       ${state.scan ? `<p class="cap">Scanned at ${state.scan.at}. Sorted from the strongest expected rise to the strongest expected fall.</p>${scanTable(state.scan.rows)}
@@ -411,7 +410,7 @@ async function liveHtml() {
 async function viewPaper() {
   const tok = ++state.token; clearInterval(state.timer);
   const p = state.paper;
-  setView(`<p class="lead">Try Kronos with pretend money. Nothing here is connected to an exchange and no real trade is ever placed.</p>
+  setView(`<p class="lead">Pretend money only. Nothing is connected to an exchange.</p>
     <div class="form">
       <label class="field">Pretend amount<input type="number" id="pBudget" min="10" max="1000000" step="10" value="${p.budget}"></label>
       <label class="field">Currency<select id="pSym">${["$", "€", "£"].map((s) => `<option ${s === p.sym ? "selected" : ""}>${s}</option>`).join("")}</select></label>
@@ -422,7 +421,7 @@ async function viewPaper() {
       <label class="field">Coins to bet on <output id="pTopOut">${p.topN}</output><input type="range" id="pTop" min="1" max="5" step="1" value="${p.topN}"></label>
       <label class="check"><input type="checkbox" id="pShorts" ${p.shorts ? "checked" : ""}>Bet on falls too</label>
     </div>
-    <p class="small" style="margin:-6px 0 16px">Cost per trade covers the exchange fee and slippage, charged when buying and again when selling. About 0.15% is typical for large coins. Bets on falls need a futures account on a real exchange.</p>
+    <p class="small" style="margin:-6px 0 16px">The cost is charged on buying and again on selling. About 0.15% is typical for large coins.</p>
     <div class="actions"><button class="btn" id="replayBtn">Replay the last 24 hours</button><button class="btn primary" id="startBtn">Start a live portfolio</button></div>
     <p class="small">Either button forecasts all ten coins first, which takes a few minutes on a laptop.</p>
     <div id="paperBox" style="margin:14px 0"></div><div id="replayOut"></div><div id="liveOut"></div>`);
